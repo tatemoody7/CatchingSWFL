@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CatchingSWFL — Start catching, not just fishing</title>
+  <meta name="description" content="Pick your fish and your spot. Get a simple, beginner-friendly setup — the right bait, rig, and location — so you start catching in Southwest Florida." />
+
+  <!-- ============================================================
+       FONTS — Fraunces (warm coastal display serif) + Outfit (body/UI)
+       ============================================================ -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <!-- ============================================================
+       TAILWIND (CDN) + custom palette/fonts. Edit colors here.
+       ============================================================ -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            sand:    '#FAF6EF', // page base
+            shell:   '#FFFFFF', // cards
+            seafoam: '#2BB4A6', // primary teal
+            gulf:    '#1E8E86', // deeper teal (hover/active)
+            navy:    '#0F2E3D', // headings + body text
+            coral:   '#FF8A5B', // sunset accent — use sparingly
+            'coral-deep': '#F26C3D',
+          },
+          fontFamily: {
+            display: ['Fraunces', 'serif'],
+            sans:    ['Outfit', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          },
+          boxShadow: {
+            soft:  '0 10px 30px -12px rgba(15,46,61,0.18)',
+            lift:  '0 24px 50px -20px rgba(15,46,61,0.28)',
+            glow:  '0 14px 40px -14px rgba(43,180,166,0.45)',
+          },
+          borderRadius: { '2.5xl': '1.5rem' },
+        },
+      },
+    };
+  </script>
+
+  <style>
+    /* ============================================================
+       BASE + ATMOSPHERE
+       ============================================================ */
+    html { scroll-behavior: smooth; }
+    body { background: #FAF6EF; color: #0F2E3D; font-family: 'Outfit', sans-serif; }
+
+    /* Subtle film-grain overlay for warmth/depth (fixed, non-interactive) */
+    body::after {
+      content: "";
+      position: fixed; inset: 0; z-index: 9999; pointer-events: none;
+      opacity: 0.04; mix-blend-mode: multiply;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    /* Hero gradient mesh — soft Gulf water + sky + sunset glow */
+    .hero-mesh {
+      background:
+        radial-gradient(60% 55% at 18% 12%, rgba(255,138,91,0.20) 0%, rgba(255,138,91,0) 60%),
+        radial-gradient(55% 50% at 88% 8%, rgba(125,211,252,0.40) 0%, rgba(125,211,252,0) 60%),
+        radial-gradient(80% 70% at 50% 100%, rgba(43,180,166,0.30) 0%, rgba(43,180,166,0) 65%),
+        linear-gradient(180deg, #EAF7F4 0%, #FAF6EF 100%);
+    }
+
+    /* Display headline accent: hand-underlined "catching" */
+    .ink-underline {
+      background-image: linear-gradient(transparent 60%, rgba(255,138,91,0.35) 60%);
+      background-repeat: no-repeat;
+    }
+
+    /* ============================================================
+       SCROLL-IN REVEAL (one IntersectionObserver toggles .is-visible)
+       ============================================================ */
+    .reveal { opacity: 0; transform: translateY(24px); transition: opacity .7s cubic-bezier(.2,.7,.2,1), transform .7s cubic-bezier(.2,.7,.2,1); }
+    .reveal.is-visible { opacity: 1; transform: none; }
+
+    /* Hero staggered load-in */
+    @keyframes floatUp { from { opacity:0; transform: translateY(18px); } to { opacity:1; transform:none; } }
+    .load-in { opacity: 0; animation: floatUp .8s cubic-bezier(.2,.7,.2,1) forwards; }
+
+    /* Gentle bob for the floating fish badge */
+    @keyframes bob { 0%,100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-10px) rotate(-4deg); } }
+    .bob { animation: bob 5s ease-in-out infinite; }
+
+    /* Setup card reveal */
+    .setup-hidden { max-height: 0; opacity: 0; transform: translateY(10px); overflow: hidden; transition: all .55s cubic-bezier(.2,.7,.2,1); }
+    .setup-shown  { max-height: 1200px; opacity: 1; transform: none; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .reveal, .load-in, .bob { animation: none !important; transition: none !important; opacity: 1 !important; transform: none !important; }
+    }
+  </style>
+</head>
+
+<body class="antialiased selection:bg-coral/30 selection:text-navy">
+
+  <!-- ============================================================
+       NAV — sticky, frosted
+       ============================================================ -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-sand/80 border-b border-navy/5">
+    <nav class="max-w-6xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
+      <a href="#top" class="flex items-center gap-2 font-display font-semibold text-lg text-navy">
+        <!-- hook/wave mark -->
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" class="text-seafoam">
+          <path d="M3 16c2.2 0 2.2-2 4.4-2S9.6 16 11.8 16s2.2-2 4.4-2 2.2 2 4.4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 3c2.5 0 4 1.6 4 4 0 3-3 5-6 6.5" stroke="#FF8A5B" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="16.5" cy="6" r="1" fill="#0F2E3D"/>
+        </svg>
+        Catching<span class="text-seafoam">SWFL</span>
+      </a>
+      <div class="hidden md:flex items-center gap-8 text-sm font-medium text-navy/70">
+        <a href="#how" class="hover:text-seafoam transition">How it works</a>
+        <a href="#features" class="hover:text-seafoam transition">Features</a>
+        <a href="#who" class="hover:text-seafoam transition">Who it's for</a>
+      </div>
+      <a href="#waitlist" class="inline-flex items-center gap-1.5 rounded-full bg-navy text-sand text-sm font-medium px-4 py-2 hover:bg-gulf transition shadow-soft">
+        Join the waitlist
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+
+    <!-- ============================================================
+         1. HERO — gradient mesh + interactive mini-demo
+         ============================================================ -->
+    <section class="hero-mesh relative overflow-hidden">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-16 pb-24 sm:pt-24 sm:pb-32 grid lg:grid-cols-[1.05fr_0.95fr] gap-12 lg:gap-10 items-center">
+
+        <!-- Left: headline + copy -->
+        <div>
+          <p class="load-in inline-flex items-center gap-2 rounded-full bg-shell/70 border border-navy/5 px-3.5 py-1.5 text-xs font-semibold tracking-wide text-gulf uppercase shadow-soft" style="animation-delay:.05s">
+            <span class="h-1.5 w-1.5 rounded-full bg-coral"></span> Southwest Florida · Inshore & beach
+          </p>
+
+          <h1 class="load-in font-display font-semibold text-navy leading-[1.02] tracking-tight mt-5 text-5xl sm:text-6xl lg:text-7xl" style="animation-delay:.12s">
+            Start <span class="ink-underline italic text-gulf">catching</span>,<br/>not just fishing.
+          </h1>
+
+          <p class="load-in mt-6 text-lg sm:text-xl text-navy/70 max-w-xl leading-relaxed" style="animation-delay:.2s">
+            Pick your target fish and your spot. We hand you a simple, beginner-friendly setup —
+            the <strong class="text-navy font-semibold">right bait, rig, and location</strong> —
+            so you can stop guessing and start reeling them in.
+          </p>
+
+          <div class="load-in mt-8 flex flex-wrap items-center gap-4" style="animation-delay:.28s">
+            <a href="#demo" class="inline-flex items-center gap-2 rounded-full bg-coral text-white font-semibold px-6 py-3.5 shadow-glow hover:bg-coral-deep transition hover:-translate-y-0.5">
+              Get started — pick your fish
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="#how" class="text-navy font-medium hover:text-seafoam transition">See how it works →</a>
+          </div>
+        </div>
+
+        <!-- Right: interactive mini-demo card -->
+        <div id="demo" class="load-in relative" style="animation-delay:.36s">
+          <!-- floating fish badge -->
+          <div class="bob absolute -top-7 -left-4 z-10 hidden sm:flex h-16 w-16 items-center justify-center rounded-2xl bg-navy text-coral shadow-lift rotate-[-4deg]">
+            <svg width="34" height="34" viewBox="0 0 24 24" fill="none"><path d="M3 12c3-5 9-6 13-3 1.2.9 2.2 2 3 3-0.8 1-1.8 2.1-3 3-4 3-10 2-13-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 12h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M3 12l-1.5-3M3 12l-1.5 3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+          </div>
+
+          <div class="rounded-2.5xl bg-shell/90 backdrop-blur border border-white shadow-lift p-6 sm:p-7">
+            <h2 class="font-display text-2xl font-semibold text-navy">Build my setup</h2>
+            <p class="text-sm text-navy/60 mt-1">Two picks. One clear game plan.</p>
+
+            <div class="mt-5 space-y-4">
+              <!-- Fish select -->
+              <label class="block">
+                <span class="text-xs font-semibold uppercase tracking-wide text-navy/55">Target fish</span>
+                <div class="relative mt-1.5">
+                  <select id="fishSelect" class="w-full appearance-none rounded-xl border border-navy/10 bg-sand/60 px-4 py-3 pr-10 text-navy font-medium focus:outline-none focus:ring-2 focus:ring-seafoam focus:border-seafoam transition">
+                    <option value="snook">Snook</option>
+                    <option value="redfish">Redfish</option>
+                    <option value="tarpon">Tarpon</option>
+                    <option value="snapper">Mangrove Snapper</option>
+                    <option value="trout">Spotted Seatrout</option>
+                  </select>
+                  <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-navy/40" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </label>
+
+              <!-- Spot select -->
+              <label class="block">
+                <span class="text-xs font-semibold uppercase tracking-wide text-navy/55">Your spot</span>
+                <div class="relative mt-1.5">
+                  <select id="spotSelect" class="w-full appearance-none rounded-xl border border-navy/10 bg-sand/60 px-4 py-3 pr-10 text-navy font-medium focus:outline-none focus:ring-2 focus:ring-seafoam focus:border-seafoam transition">
+                    <option value="mangroves">Mangroves</option>
+                    <option value="passes">Passes / Inlets</option>
+                    <option value="flats">Grass flats</option>
+                    <option value="pier">Pier / Dock</option>
+                    <option value="beach">Beach surf</option>
+                  </select>
+                  <svg class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-navy/40" width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </div>
+              </label>
+
+              <button id="showSetupBtn" class="w-full rounded-xl bg-seafoam text-white font-semibold py-3.5 hover:bg-gulf transition shadow-soft hover:-translate-y-0.5">
+                Show my setup
+              </button>
+            </div>
+
+            <!-- Revealed setup card -->
+            <div id="setupResult" class="setup-hidden mt-5">
+              <div class="rounded-xl border border-seafoam/30 bg-gradient-to-br from-[#EAF7F4] to-white p-5">
+                <div class="flex items-center justify-between">
+                  <h3 id="setupTitle" class="font-display text-lg font-semibold text-navy">Your setup</h3>
+                  <span class="text-[11px] font-semibold uppercase tracking-wide text-coral bg-coral/10 rounded-full px-2.5 py-1">Sample</span>
+                </div>
+                <ul class="mt-4 space-y-3 text-sm">
+                  <li class="flex gap-3">
+                    <span class="mt-0.5 text-seafoam">🪱</span>
+                    <span><strong class="text-navy">Bait:</strong> <span id="setupBait" class="text-navy/75"></span></span>
+                  </li>
+                  <li class="flex gap-3">
+                    <span class="mt-0.5 text-seafoam">🪝</span>
+                    <span><strong class="text-navy">Rig:</strong> <span id="setupRig" class="text-navy/75"></span></span>
+                  </li>
+                  <li class="flex gap-3">
+                    <span class="mt-0.5 text-seafoam">📍</span>
+                    <span><strong class="text-navy">Where & when:</strong> <span id="setupSpot" class="text-navy/75"></span></span>
+                  </li>
+                </ul>
+                <a href="#waitlist" class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-gulf hover:text-coral transition">
+                  Want the full visual guide? Join the waitlist →
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- wave divider into Problem section -->
+      <svg class="block w-full text-sand" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0,40 C240,90 480,0 720,30 C960,60 1200,95 1440,45 L1440,90 L0,90 Z"></path>
+      </svg>
+    </section>
+
+    <!-- ============================================================
+         2. THE PROBLEM
+         ============================================================ -->
+    <section class="bg-sand">
+      <div class="max-w-5xl mx-auto px-5 sm:px-8 py-20 sm:py-28 text-center">
+        <p class="reveal text-sm font-semibold uppercase tracking-widest text-coral">The honest truth</p>
+        <h2 class="reveal font-display text-3xl sm:text-5xl font-semibold text-navy mt-4 leading-tight">
+          Fishing is easy.<br class="hidden sm:block"/> <span class="text-navy/40">Catching</span> is the hard part.
+        </h2>
+        <p class="reveal mx-auto max-w-2xl mt-6 text-lg text-navy/70 leading-relaxed">
+          You drive out, cast for hours, and come home empty-handed. Endless forums, conflicting
+          YouTube advice, and a tackle wall with a thousand options. It's overwhelming — and it
+          makes a relaxing hobby feel like homework.
+        </p>
+
+        <div class="grid sm:grid-cols-3 gap-5 mt-12 text-left">
+          <!-- problem 1 -->
+          <div class="reveal rounded-2xl bg-shell p-6 shadow-soft border border-navy/5">
+            <div class="h-11 w-11 rounded-xl bg-coral/10 text-coral flex items-center justify-center text-xl">🎣</div>
+            <h3 class="font-display text-xl font-semibold text-navy mt-4">Wrong bait</h3>
+            <p class="text-navy/65 mt-2 text-sm leading-relaxed">The fish you want won't touch what's on your hook — but nobody told you that.</p>
+          </div>
+          <!-- problem 2 -->
+          <div class="reveal rounded-2xl bg-shell p-6 shadow-soft border border-navy/5" style="transition-delay:.08s">
+            <div class="h-11 w-11 rounded-xl bg-coral/10 text-coral flex items-center justify-center text-xl">🪢</div>
+            <h3 class="font-display text-xl font-semibold text-navy mt-4">Confusing rigs</h3>
+            <p class="text-navy/65 mt-2 text-sm leading-relaxed">Carolina? Popping cork? Free-line? The lingo alone is enough to give up.</p>
+          </div>
+          <!-- problem 3 -->
+          <div class="reveal rounded-2xl bg-shell p-6 shadow-soft border border-navy/5" style="transition-delay:.16s">
+            <div class="h-11 w-11 rounded-xl bg-coral/10 text-coral flex items-center justify-center text-xl">🗺️</div>
+            <h3 class="font-display text-xl font-semibold text-navy mt-4">No idea where</h3>
+            <p class="text-navy/65 mt-2 text-sm leading-relaxed">The right spot at the wrong tide is just expensive scenery. Timing matters.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         3. HOW IT WORKS — 3 steps
+         ============================================================ -->
+    <section id="how" class="relative bg-navy text-sand">
+      <!-- top wave -->
+      <svg class="block w-full text-sand rotate-180" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0,40 C360,80 720,0 1080,30 C1260,45 1380,60 1440,50 L1440,0 L0,0 Z"></path>
+      </svg>
+
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+        <div class="text-center max-w-2xl mx-auto">
+          <p class="reveal text-sm font-semibold uppercase tracking-widest text-coral">How it works</p>
+          <h2 class="reveal font-display text-3xl sm:text-5xl font-semibold mt-4 leading-tight">Three taps to a tight line.</h2>
+          <p class="reveal text-sand/70 mt-5 text-lg">No jargon, no rabbit holes. Just the plan that works for your fish and your spot.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mt-14">
+          <!-- step 1 -->
+          <div class="reveal relative rounded-2.5xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition">
+            <span class="font-display text-6xl font-semibold text-seafoam/30 leading-none">01</span>
+            <div class="mt-4 h-12 w-12 rounded-xl bg-seafoam/20 text-seafoam flex items-center justify-center">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M3 12c3-5 9-6 13-3 1.2.9 2.2 2 3 3-.8 1-1.8 2.1-3 3-4 3-10 2-13-3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M16 12h.01" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>
+            </div>
+            <h3 class="font-display text-2xl font-semibold mt-4">Pick your fish</h3>
+            <p class="text-sand/70 mt-2 leading-relaxed">Snook, redfish, tarpon, snapper, trout — choose what you're after today.</p>
+          </div>
+          <!-- step 2 -->
+          <div class="reveal relative rounded-2.5xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition" style="transition-delay:.1s">
+            <span class="font-display text-6xl font-semibold text-seafoam/30 leading-none">02</span>
+            <div class="mt-4 h-12 w-12 rounded-xl bg-seafoam/20 text-seafoam flex items-center justify-center">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.5-7-11a7 7 0 1114 0c0 5.5-7 11-7 11Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.4" stroke="currentColor" stroke-width="1.7"/></svg>
+            </div>
+            <h3 class="font-display text-2xl font-semibold mt-4">Pick your spot</h3>
+            <p class="text-sand/70 mt-2 leading-relaxed">Mangroves, passes, flats, a pier, or the beach — tell us where you'll be.</p>
+          </div>
+          <!-- step 3 -->
+          <div class="reveal relative rounded-2.5xl bg-white/5 border border-white/10 p-7 hover:bg-white/10 transition" style="transition-delay:.2s">
+            <span class="font-display text-6xl font-semibold text-coral/40 leading-none">03</span>
+            <div class="mt-4 h-12 w-12 rounded-xl bg-coral/20 text-coral flex items-center justify-center">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none"><path d="M5 13l4 4L19 7" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </div>
+            <h3 class="font-display text-2xl font-semibold mt-4">Get your setup</h3>
+            <p class="text-sand/70 mt-2 leading-relaxed">The exact bait, rig, and location tip — in plain English, ready to use.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- bottom wave -->
+      <svg class="block w-full text-sand" viewBox="0 0 1440 80" preserveAspectRatio="none" aria-hidden="true">
+        <path fill="currentColor" d="M0,30 C360,0 720,70 1080,45 C1260,32 1380,20 1440,30 L1440,80 L0,80 Z"></path>
+      </svg>
+    </section>
+
+    <!-- ============================================================
+         4. FEATURES
+         ============================================================ -->
+    <section id="features" class="bg-sand">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 py-20 sm:py-28">
+        <div class="text-center max-w-2xl mx-auto">
+          <p class="reveal text-sm font-semibold uppercase tracking-widest text-coral">What's inside</p>
+          <h2 class="reveal font-display text-3xl sm:text-5xl font-semibold text-navy mt-4 leading-tight">Everything in one tackle box.</h2>
+          <p class="reveal text-navy/70 mt-5 text-lg">Local knowledge, clear visuals, and tips you can take with you — no guesswork required.</p>
+        </div>
+
+        <div class="grid md:grid-cols-3 gap-6 mt-14">
+          <!-- feature 1 -->
+          <div class="reveal group rounded-2.5xl bg-shell shadow-soft hover:shadow-lift transition border border-navy/5 overflow-hidden">
+            <!-- PLACEHOLDER IMAGE: replace with a photo of a local SWFL bait shop -->
+            <div class="aspect-[16/10] bg-gradient-to-br from-seafoam/25 to-gulf/20 flex items-center justify-center text-gulf/70 text-sm font-medium">
+              [ Image: local bait shop ]
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-xl font-semibold text-navy">Trusted bait-shop picks</h3>
+              <p class="text-navy/65 mt-2 text-sm leading-relaxed">Real recommendations from shops that know SWFL water — so you buy the right thing, not the most expensive thing.</p>
+            </div>
+          </div>
+          <!-- feature 2 -->
+          <div class="reveal group rounded-2.5xl bg-shell shadow-soft hover:shadow-lift transition border border-navy/5 overflow-hidden" style="transition-delay:.1s">
+            <!-- PLACEHOLDER IMAGE: replace with a visual rig-tying diagram -->
+            <div class="aspect-[16/10] bg-gradient-to-br from-coral/25 to-coral/10 flex items-center justify-center text-coral-deep/70 text-sm font-medium">
+              [ Image: visual rig diagram ]
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-xl font-semibold text-navy">Visual setup guides</h3>
+              <p class="text-navy/65 mt-2 text-sm leading-relaxed">Step-by-step diagrams for every rig and knot. If you can follow a recipe, you can tie this.</p>
+            </div>
+          </div>
+          <!-- feature 3 -->
+          <div class="reveal group rounded-2.5xl bg-shell shadow-soft hover:shadow-lift transition border border-navy/5 overflow-hidden" style="transition-delay:.2s">
+            <!-- PLACEHOLDER IMAGE: replace with a downloadable tip-sheet mockup -->
+            <div class="aspect-[16/10] bg-gradient-to-br from-navy/15 to-seafoam/20 flex items-center justify-center text-navy/60 text-sm font-medium">
+              [ Image: downloadable tip sheet ]
+            </div>
+            <div class="p-6">
+              <h3 class="font-display text-xl font-semibold text-navy">Downloadable tips</h3>
+              <p class="text-navy/65 mt-2 text-sm leading-relaxed">Save a one-page cheat sheet to your phone and pull it up on the water — even with no signal.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. WHO IT'S FOR
+         ============================================================ -->
+    <section id="who" class="bg-sand">
+      <div class="max-w-6xl mx-auto px-5 sm:px-8 pb-20 sm:pb-28">
+        <div class="rounded-[2rem] bg-gradient-to-br from-navy to-gulf text-sand overflow-hidden shadow-lift">
+          <div class="grid lg:grid-cols-2 gap-0 items-center">
+            <!-- copy -->
+            <div class="p-8 sm:p-12 lg:p-14">
+              <p class="reveal text-sm font-semibold uppercase tracking-widest text-coral">Who it's for</p>
+              <h2 class="reveal font-display text-3xl sm:text-4xl font-semibold mt-4 leading-tight">Made for the weekend angler.</h2>
+              <p class="reveal text-sand/75 mt-5 text-lg leading-relaxed">
+                You don't need a $60,000 boat or twenty years on the water. If you want to grab a rod,
+                head out, and actually feel confident you'll catch something — this is for you.
+              </p>
+              <ul class="reveal mt-7 space-y-3.5">
+                <li class="flex items-center gap-3 text-sand/90">
+                  <span class="h-6 w-6 shrink-0 rounded-full bg-seafoam/25 text-seafoam flex items-center justify-center text-sm">✓</span>
+                  New to fishing and tired of coming home empty
+                </li>
+                <li class="flex items-center gap-3 text-sand/90">
+                  <span class="h-6 w-6 shrink-0 rounded-full bg-seafoam/25 text-seafoam flex items-center justify-center text-sm">✓</span>
+                  A casual angler who wants quick, no-fuss answers
+                </li>
+                <li class="flex items-center gap-3 text-sand/90">
+                  <span class="h-6 w-6 shrink-0 rounded-full bg-seafoam/25 text-seafoam flex items-center justify-center text-sm">✓</span>
+                  Visiting SWFL and want to fish like a local for a day
+                </li>
+              </ul>
+            </div>
+            <!-- PLACEHOLDER IMAGE: happy beginner holding a catch at golden hour -->
+            <div class="reveal relative min-h-[280px] lg:min-h-[460px] bg-gradient-to-br from-seafoam/40 to-coral/30 flex items-center justify-center">
+              <span class="text-shell/80 text-sm font-medium">[ Image: happy angler with a catch ]</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. FINAL CTA / WAITLIST
+         ============================================================ -->
+    <section id="waitlist" class="relative bg-sand">
+      <div class="max-w-3xl mx-auto px-5 sm:px-8 py-20 sm:py-28 text-center">
+        <div class="reveal inline-flex items-center gap-2 rounded-full bg-coral/10 text-coral-deep px-4 py-1.5 text-sm font-semibold">
+          🌅 Launching soon in Southwest Florida
+        </div>
+        <h2 class="reveal font-display text-4xl sm:text-5xl font-semibold text-navy mt-6 leading-tight">
+          Be first on the water.
+        </h2>
+        <p class="reveal text-lg text-navy/70 mt-5 max-w-xl mx-auto">
+          Join the waitlist and we'll send you a free starter setup the day we launch.
+          No spam, just tight lines.
+        </p>
+
+        <!-- Waitlist form (no backend — JS shows a fake success state) -->
+        <form id="waitlistForm" class="reveal mt-8 flex flex-col sm:flex-row gap-3 max-w-md mx-auto" novalidate>
+          <input
+            id="waitlistEmail" type="email" required placeholder="you@email.com"
+            class="flex-1 rounded-full border border-navy/15 bg-shell px-5 py-3.5 text-navy placeholder-navy/40 focus:outline-none focus:ring-2 focus:ring-seafoam focus:border-seafoam transition"
+          />
+          <button type="submit" class="rounded-full bg-coral text-white font-semibold px-7 py-3.5 shadow-glow hover:bg-coral-deep transition hover:-translate-y-0.5 whitespace-nowrap">
+            Join the waitlist
+          </button>
+        </form>
+        <p id="waitlistMsg" class="reveal mt-4 text-sm font-medium h-5" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       7. FOOTER — minimal
+       ============================================================ -->
+  <footer class="bg-navy text-sand/70">
+    <div class="max-w-6xl mx-auto px-5 sm:px-8 py-12 flex flex-col sm:flex-row items-center justify-between gap-6">
+      <a href="#top" class="flex items-center gap-2 font-display font-semibold text-lg text-sand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" class="text-seafoam">
+          <path d="M3 16c2.2 0 2.2-2 4.4-2S9.6 16 11.8 16s2.2-2 4.4-2 2.2 2 4.4 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M14 3c2.5 0 4 1.6 4 4 0 3-3 5-6 6.5" stroke="#FF8A5B" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+        Catching<span class="text-seafoam">SWFL</span>
+      </a>
+      <nav class="flex items-center gap-7 text-sm">
+        <a href="#how" class="hover:text-seafoam transition">How it works</a>
+        <a href="#features" class="hover:text-seafoam transition">Features</a>
+        <a href="#waitlist" class="hover:text-seafoam transition">Waitlist</a>
+      </nav>
+      <p class="text-sm text-sand/50">© <span id="year"></span> CatchingSWFL · Tight lines 🎣</p>
+    </div>
+  </footer>
+
+  <!-- ============================================================
+       VANILLA JS — demo reveal, scroll-in, waitlist, footer year
+       ============================================================ -->
+  <script>
+    /* ---- Sample setup dataset (front-end mock). Keyed by fish_spot,
+       with sensible per-fish fallbacks when a combo isn't listed. ---- */
+    const SETUPS = {
+      snook_mangroves: {
+        bait: "Live scaled sardines (whitebait) or a free-lined shrimp.",
+        rig: "Free-line, no weight — 30 lb fluorocarbon leader, 2/0 circle hook.",
+        spot: "Tight to the mangrove edges on a moving tide, early morning or dusk.",
+      },
+      snook_passes: {
+        bait: "Live pinfish or a large flair-hawk jig after dark.",
+        rig: "Knocker rig with a 1/2 oz egg sinker, 40 lb leader, 4/0 circle hook.",
+        spot: "Fish the down-current side of the pass on a strong outgoing tide.",
+      },
+      redfish_flats: {
+        bait: "Cut ladyfish, fresh shrimp, or a gold weedless spoon.",
+        rig: "Popping cork over grass, or a 1/4 oz jighead, 25 lb leader.",
+        spot: "Look for tailing reds on shallow flats during a higher incoming tide.",
+      },
+      redfish_mangroves: {
+        bait: "Live shrimp or a soft-plastic paddletail in natural colors.",
+        rig: "Popping cork 18–24\" above a 2/0 circle hook, 25 lb leader.",
+        spot: "Work mangrove points and oyster bars on the first of the incoming tide.",
+      },
+      tarpon_passes: {
+        bait: "Live crab on the tide, or a large threadfin herring.",
+        rig: "5–6 ft of 60–80 lb fluoro leader, 6/0 circle hook, no weight.",
+        spot: "Intercept rolling fish in the pass on the strongest tide of the day.",
+      },
+      snapper_pier: {
+        bait: "Small live shrimp or cut sardine on a light hook.",
+        rig: "Knocker rig, 20 lb fluoro leader, #1 to 1/0 hook, just enough weight.",
+        spot: "Fish the shaded pilings and structure; lighten up if they're shy.",
+      },
+      trout_flats: {
+        bait: "Live shrimp under a cork, or a soft-plastic on a 1/8 oz jighead.",
+        rig: "Popping cork ~24\" above the bait, 20 lb fluoro leader.",
+        spot: "Drift the deeper grass flats and potholes during the morning bite.",
+      },
+    };
+
+    /* Per-fish fallback so every selection returns a useful card. */
+    const FALLBACK = {
+      snook:   { bait: "Live whitebait or a free-lined shrimp.", rig: "Free-line or light knocker rig, 30 lb leader, 2/0 circle hook.", spot: "Find moving water near structure on a low-light tide." },
+      redfish: { bait: "Cut bait, live shrimp, or a gold spoon.", rig: "Popping cork or 1/4 oz jighead, 25 lb leader.", spot: "Hunt shallow structure and oyster bars on an incoming tide." },
+      tarpon:  { bait: "Live crab or threadfin herring.", rig: "Heavy fluoro leader, 6/0 circle hook, minimal weight.", spot: "Look for rolling fish on a strong tide and lead them gently." },
+      snapper: { bait: "Small live shrimp or cut sardine.", rig: "Light knocker rig, 20 lb leader, small hook.", spot: "Fish shaded structure and pilings; downsize if they're picky." },
+      trout:   { bait: "Live shrimp under a cork or a soft-plastic.", rig: "Popping cork ~24\" above the bait, 20 lb leader.", spot: "Drift grass flats and potholes during the morning bite." },
+    };
+
+    const fishLabels = { snook: "Snook", redfish: "Redfish", tarpon: "Tarpon", snapper: "Mangrove Snapper", trout: "Spotted Seatrout" };
+    const spotLabels = { mangroves: "the Mangroves", passes: "the Passes", flats: "the Flats", pier: "the Pier", beach: "the Beach" };
+
+    /* ---- Hero demo reveal ---- */
+    const showBtn = document.getElementById('showSetupBtn');
+    const result  = document.getElementById('setupResult');
+    showBtn.addEventListener('click', () => {
+      const fish = document.getElementById('fishSelect').value;
+      const spot = document.getElementById('spotSelect').value;
+      const data = SETUPS[`${fish}_${spot}`] || FALLBACK[fish];
+
+      document.getElementById('setupTitle').textContent = `${fishLabels[fish]} · ${spotLabels[spot]}`;
+      document.getElementById('setupBait').textContent  = data.bait;
+      document.getElementById('setupRig').textContent   = data.rig;
+      document.getElementById('setupSpot').textContent  = data.spot;
+
+      result.classList.remove('setup-hidden');
+      result.classList.add('setup-shown');
+    });
+
+    /* ---- Scroll-in reveal: one observer for all .reveal elements ---- */
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    /* ---- Waitlist (no backend): fake success message ---- */
+    const form = document.getElementById('waitlistForm');
+    const msg  = document.getElementById('waitlistMsg');
+    form.addEventListener('submit', (ev) => {
+      ev.preventDefault();
+      const email = document.getElementById('waitlistEmail').value.trim();
+      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      if (!valid) {
+        msg.textContent = "Hmm, that email doesn't look right — mind checking it?";
+        msg.className = "mt-4 text-sm font-medium h-5 text-coral-deep";
+        return;
+      }
+      form.reset();
+      msg.textContent = "You're on the list! 🏊 We'll be in touch before launch.";
+      msg.className = "mt-4 text-sm font-medium h-5 text-gulf";
+    });
+
+    /* ---- Footer year ---- */
+    document.getElementById('year').textContent = new Date().getFullYear();
+  </script>
+</body>
+</html>
